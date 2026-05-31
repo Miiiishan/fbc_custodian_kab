@@ -1747,43 +1747,92 @@ requireAdmin,
     const orderId =
         req.params.id;
 
-    const orNumber =
-        'OR-' +
-        Date.now();
-
+    // CHECK ORDER STATUS FIRST
     db.query(
         `
-        UPDATE orders
-        SET
-        status='Approved',
-        or_number=?
-        WHERE id=?
+        SELECT status
+        FROM orders
+        WHERE id = ?
         `,
-        [
-            orNumber,
-            orderId
-        ],
+        [orderId],
 
-        (err)=>{
+        (err,result)=>{
 
-            if(err){
-
-                console.log(err);
+            if(
+                err ||
+                result.length === 0
+            ){
 
                 return res.json({
                     message:
-                    'Approval failed'
+                    'Order not found'
                 });
             }
 
-            res.json({
-                message:
-                'Order approved'
-            });
+            const currentStatus =
+                result[0].status;
+
+            // CONFLICT DETECTION
+            if(
+                currentStatus ===
+                'Approved'
+            ){
+
+                return res.json({
+                    message:
+                    'Conflict detected: Order already approved.'
+                });
+            }
+
+            if(
+                currentStatus ===
+                'Declined'
+            ){
+
+                return res.json({
+                    message:
+                    'Conflict detected: Order already declined.'
+                });
+            }
+
+            const orNumber =
+                'OR-' +
+                Date.now();
+
+            db.query(
+                `
+                UPDATE orders
+                SET
+                status='Approved',
+                or_number=?
+                WHERE id=?
+                `,
+                [
+                    orNumber,
+                    orderId
+                ],
+
+                (err)=>{
+
+                    if(err){
+
+                        console.log(err);
+
+                        return res.json({
+                            message:
+                            'Approval failed'
+                        });
+                    }
+
+                    res.json({
+                        message:
+                        'Order approved'
+                    });
+                }
+            );
         }
     );
 });
-
 // =====================
 // DECLINE ORDER
 // =====================

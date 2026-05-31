@@ -1025,48 +1025,51 @@ paymentMethod
 :
 
 'Pending';
+const orNumber = 'OR-' + Date.now();
 
-            // create order
-            db.query(
+// create order
+db.query(
 
-                `
-                INSERT INTO orders
-                (
-                    user_id,
-                    total,
-                    status,
-                    payment_method,
-                    payment_proof
-                )
-                VALUES (?, ?, ?, ?, ?)
-                `,
+    `
+    INSERT INTO orders
+    (
+        user_id,
+        total,
+        status,
+        or_number,
+        payment_method,
+        payment_proof
+    )
+    VALUES (?, ?, ?, ?, ?, ?)
+    `,
 
-                [
-                    userId,
-                    total,
-                    orderStatus,
-                    paymentMethod,
-                    paymentProof
-                ],
+    [
+        userId,
+        total,
+        orderStatus,
+        orNumber,
+        paymentMethod,
+        paymentProof
+    ],
 
-                (err, orderResult) => {
+    (err, orderResult) => {
 
-                    if (err) {
+        if (err) {
 
-                        console.log(err);
+            console.log(err);
 
-                        return res.json({
-                            message:
-                            "Checkout failed"
-                        });
-                    }
+            return res.json({
+                message:
+                "Checkout failed"
+            });
+        }
 
-                    const orderId =
-                    orderResult.insertId;
+        const orderId =
+        orderResult.insertId;
 
-                    let itemsDone = 0;
+        let itemsDone = 0;
 
-                    cartItems.forEach(item => {
+        cartItems.forEach(item => {
 
                         // save items
                         db.query(
